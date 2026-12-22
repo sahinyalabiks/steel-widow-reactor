@@ -749,9 +749,9 @@ function startAim(sel){
   $('aimUI').classList.add('on');
 }
 $('btnReady').addEventListener('click',()=>{ if(state!=='aim') return; $('aimUI').classList.remove('on'); aimDrag=false; state='play'; last=performance.now(); SFX.pick(); buzz(20); });
-function showPick(){
+function showPick(first){
   state='pick'; if(flameGain) flameGain.gain.value=0;
-  $('pickTitle').textContent = 'LEVEL '+game.level+' — UPGRADE';
+  $('pickTitle').textContent = first ? 'CHOOSE YOUR LOADOUT' : 'LEVEL '+game.level+' — UPGRADE';
   const wrap=$('cards'); wrap.innerHTML='';
   for(const o of buildOptions()){
     const d = o.kind==='perk' ? PERKS[o.id] : WEAPONS[o.id], b=document.createElement('button'); b.className='card'; b.style.setProperty('--c',d.css);
@@ -762,7 +762,7 @@ function showPick(){
       const nw=o.kind==='weapon'?weapons[n]:null; startAim(nw&&nw.def.arc<Math.PI?nw.slot:undefined); });
     wrap.appendChild(b);
   }
-  $('ovPick').classList.add('on'); SFX.level(); buzz([30,50,30,50,60]);
+  $('ovPick').classList.add('on'); if(!first){ SFX.level(); buzz([30,50,30,50,60]); }
 }
 function applyOption(o){
   if(o.kind==='weapon') addWeapon(o.id);
@@ -824,11 +824,11 @@ function reset(){
   for(let i=0;i<4;i++){ const w=weapons[i]; if(w){ mech.body.remove(w.t); mech.group.remove(w.cone.g); weapons[i]=null; } resetSlot(i); }
   Object.assign(game,fresh());
   mech.z=0; mech.group.visible=true; for(const L of mech.legs) for(const m of [L.up,L.lo,L.knee,L.hipM,L.pad]) m.visible=true;
-  shield.on=false; shield.flash=0; bindSlot(4); addWeapon('cannon');
+  shield.on=false; shield.flash=0; bindSlot(4); addWeapon('mg');
   resetFeet(); props.forEach(p=>placeProp(p,rnd(-86,50)));
 }
-$('btnStart').addEventListener('click',()=>{ audioInit(); AC&&AC.resume(); $('ovStart').classList.remove('on'); startAim(); });
-$('btnAgain').addEventListener('click',()=>{ $('ovDead').classList.remove('on'); reset(); startAim(); });
+$('btnStart').addEventListener('click',()=>{ audioInit(); AC&&AC.resume(); $('ovStart').classList.remove('on'); showPick(true); });
+$('btnAgain').addEventListener('click',()=>{ $('ovDead').classList.remove('on'); reset(); showPick(true); });
 
 /* ───────────── camera & loop ───────────── */
 const pitch=THREE.MathUtils.degToRad(CFG.camPitchDeg), camOff=new THREE.Vector3(0,Math.sin(pitch)*CFG.camDist,Math.cos(pitch)*CFG.camDist);
