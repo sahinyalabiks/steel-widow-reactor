@@ -124,12 +124,12 @@ const CFG = {
   maxEnemies: 15, hpBarHalf: 2.6, hpBarBack: 4.2, fireMargin: 2,
 };
 const WEAPONS = {
-  mg:     { name:'Machine Gun',  short:'MG',     tag:'ANTI-LIGHT',               css:'#ffd24a', prefer:'light',   interval:.075, cost:1.3, dmg:7,   mult:{light:1.6, armored:.1}, turn:9, range:18, arc:Math.PI, align:.25,
-            desc:'Turns freely and covers every direction. Shreds light units, useless against armor.' },
-  cannon: { name:'Heavy Cannon', short:'CANNON', tag:'ANTI-ARMOR',               css:'#ff8a3c', prefer:'armored', interval:.75,  cost:24,  dmg:130, mult:{light:.15, armored:2},    turn:3.5, splash:2.4, range:30, arc:.5, align:.1,
-            desc:'Costly shells in a narrow arc. Cracks armored targets open, wasted on light ones.' },
-  flamer: { name:'Flamer',       short:'FLAMER', tag:'ANTI-LIGHT · SHORT RANGE', css:'#ff5a2a', prefer:'light',   interval:.05,  cost:1.4, dmg:5,   mult:{light:1.5, armored:.1}, turn:7, range:8, cone:.4, arc:.9, align:.35,
-            desc:'Wide, short arc of fire. Melts light swarms up close, useless at range.' },
+  mg:     { name:'Machine Gun',  short:'MG',     tag:'ANTI-LIGHT',               css:'#ffd24a', prefer:'light',   interval:.075, cost:1.3, dmg:7,   mult:{light:1.4, armored:.45}, turn:9, range:18, arc:Math.PI, align:.25,
+            desc:'Turns freely and covers every direction. Best against light units, weak against armor.' },
+  cannon: { name:'Heavy Cannon', short:'CANNON', tag:'ANTI-ARMOR',               css:'#ff8a3c', prefer:'armored', interval:.75,  cost:24,  dmg:130, mult:{light:.6, armored:1.6},   turn:3.5, splash:2.4, range:30, arc:.5, align:.1,
+            desc:'Costly shells in a narrow arc. Best against armor, inefficient against light units.' },
+  flamer: { name:'Flamer',       short:'FLAMER', tag:'ANTI-LIGHT · SHORT RANGE', css:'#ff5a2a', prefer:'light',   interval:.05,  cost:1.4, dmg:5,   mult:{light:1.4, armored:.5}, turn:7, range:8, cone:.4, arc:.9, align:.35,
+            desc:'Wide, short arc of fire. Best against light swarms up close, weak against armor.' },
   laser:  { name:'Laser',        short:'LASER',  tag:'PIERCING',                 css:'#4fe3ff', prefer:null,      interval:.8,   cost:13,  dmg:55,   mult:{light:1, armored:1},    turn:6, range:36, arc:.32, align:.08,
             desc:'Very narrow, very long arc. Pierces everything in a line.' },
 };
@@ -271,7 +271,7 @@ const MAT = {
   eye:glow(.6,3,3.4), hot:glow(3.2,1.4,.3), cyan:glow(.5,2.6,3.4), white:glow(4,4,4),
   eLight:std(0xff3d8b,{emissive:0xff1466,emissiveIntensity:.55,metalness:.2}), eLightDark:std(0x5a1c3c), eLightCore:glow(3.4,.5,1.6),
   eArm:std(0x7d8791,{metalness:.8,roughness:.35}), eArmDark:std(0x2c3138,{metalness:.7}), eArmGlow:glow(3.2,2.0,.25), eHazard:std(0xf2b01e,{metalness:.3}),
-  flashWhite:glow(5,5,5),
+  flashWhite:glow(1.05,1.05,1.05),
 };
 const mk = (geo,mat,x=0,y=0,z=0,parent)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.castShadow=true; if(parent) parent.add(m); return m; };
 const cylZ = (r1,r2,len,seg=10)=> new THREE.CylinderGeometry(r1,r2,len,seg).rotateX(Math.PI/2);
@@ -451,7 +451,7 @@ const EG = {
   sBase:new THREE.CylinderGeometry(1.2,1.45,.9,6), sTop:new THREE.CylinderGeometry(.75,.95,.6,6), sBarrel:cylZ(.17,.22,1.9,8), sMuz:cylZ(.24,.24,.2,8), sGlow:new THREE.SphereGeometry(.16,8,6), sStripe:new THREE.CylinderGeometry(1.47,1.47,.14,6),
   barBg:new THREE.PlaneGeometry(2.2,.2), barFg:new THREE.PlaneGeometry(2.1,.12).translate(1.05,0,0),
 };
-const barBgMat=new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.7,depthTest:false}), barFgMat=new THREE.MeshBasicMaterial({color:0xffc233,depthTest:false});
+const barBgMat=new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.85,depthTest:false,depthWrite:false,fog:false}), barFgMat=new THREE.MeshBasicMaterial({color:0xffc233,transparent:true,depthTest:false,depthWrite:false,fog:false});
 const enemies=[];
 function buildEnemy(type){
   const m=new THREE.Group();
@@ -467,13 +467,13 @@ function spawnEnemy(type,x,z){
   const hp=def.hp*(1+game.wave*.05);
   const e={ type,def,g,model,meshes,x,z,hp,maxHp:hp,r:def.r,t:rnd(10),flash:0,fl:false,on:false,dead:false,by:model.position.y,
     atk:.3, shotT:def.shot?rnd(.8,def.shot.interval):0, bear:Math.atan2(-x,-(z-mech.z)), lat:0, wob:rnd(.6,1.3), wamp:type==='drone'?rnd(1,2.5):0, spin:model.getObjectByName('spin'), muz:model.getObjectByName('muz'), bar:null };
-  if(def.cls==='armored'){ const bar=new THREE.Group(); const bg=new THREE.Mesh(EG.barBg,barBgMat), fg=new THREE.Mesh(EG.barFg,barFgMat); fg.position.x=-1.05; fg.position.z=.01; bg.renderOrder=8; fg.renderOrder=9;
+  if(def.cls==='armored'){ const bar=new THREE.Group(); const bg=new THREE.Mesh(EG.barBg,barBgMat), fg=new THREE.Mesh(EG.barFg,barFgMat); fg.position.x=-1.05; fg.position.z=.01; bg.renderOrder=100; fg.renderOrder=101;
     bar.add(bg,fg); bar.position.set(0,2.6,-1.3); bar.rotation.x=-1.2; bar.visible=false; g.add(bar); e.bar=bar; e.barFg=fg; }
   enemies.push(e); return e;
 }
 function removeEnemy(e){ e.dead=true; scene.remove(e.g); }
 function hurt(e,base,mult){
-  if(e.dead) return; e.hp-=base*mult[e.def.cls]; e.flash=.07;
+  if(e.dead) return; e.hp-=base*mult[e.def.cls]; if(e.t-(e.lastFl||-9)>.22){ e.flash=.05; e.lastFl=e.t; }
   if(e.bar){ e.bar.visible=true; e.barFg.scale.x=Math.max(.001,e.hp/e.maxHp); }
   if(e.hp<=0) kill(e);
 }
@@ -552,8 +552,8 @@ function updateShots(dt){
         for(const e of enemies){ if(e.dead||e===hit) continue; if(Math.hypot(e.x-s.x,e.z-s.z)<W.def.splash+e.r) hurt(e,s.dmg*.5,W.def.mult); }
         explosion(s.x,s.z,1.25); hitStop=Math.max(hitStop,.045); buzz(25);
       } else if(hit){ const arm=hit.def.cls==='armored'; hurt(hit,s.dmg,s.w.def.mult);
-        const n=Math.hypot(s.vx,s.vz); if(arm) sparks(s.x,s.y,s.z,4,3.4,2.4,1,10,-s.vx/n*.5,-s.vz/n*.5,.25); else sparks(s.x,s.y,s.z,3,3.4,1.6,1.2,6,s.vx/n*.3,s.vz/n*.3,.2);
-        glowAt(s.x,s.y,s.z,3,2,.8,1.2,.06); }
+        const n=Math.hypot(s.vx,s.vz); if(arm) sparks(s.x,s.y,s.z,2,1.8,1.3,.5,10,-s.vx/n*.5,-s.vz/n*.5,.2); else sparks(s.x,s.y,s.z,2,1.8,.9,.7,6,s.vx/n*.3,s.vz/n*.3,.18);
+        glowAt(s.x,s.y,s.z,1.2,.8,.3,.7,.05); }
       freeMesh(s.k,s.m); shots.splice(i,1); continue; }
     s.m.position.set(s.x,s.y,s.z);
   }
